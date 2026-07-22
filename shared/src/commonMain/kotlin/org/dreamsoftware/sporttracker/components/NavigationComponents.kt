@@ -30,7 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.dreamsoftware.sporttracker.views.homePage
 import org.dreamsoftware.sporttracker.views.leaguesPage
 import org.dreamsoftware.sporttracker.views.settingsPage
-import org.dreamsoftware.sporttracker.views.teamsPage
+import org.dreamsoftware.sporttracker.views.TeamsPage
 import kotlin.collections.emptyList
 
 
@@ -54,7 +54,7 @@ fun NavigationScaffold(){
             when (selectedItem) {
                 PageID.HOME -> homePage()
                 PageID.LEAGUES -> leaguesPage()
-                PageID.TEAMS -> teamsPage()
+                PageID.TEAMS -> TeamsPage()
                 PageID.SETTINGS -> settingsPage()
             }
         }
