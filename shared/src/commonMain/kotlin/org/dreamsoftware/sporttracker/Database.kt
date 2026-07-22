@@ -18,28 +18,33 @@ import org.dreamsoftware.sporttracker.team.TeamEntity
 abstract class AppDatabase : RoomDatabase() {
     abstract fun teamDAO(): TeamDAO
 
-    fun getRoomDatabase(
-        builder: RoomDatabase.Builder<AppDatabase>
-    ): AppDatabase {
-        val db = builder
-            .setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(Dispatchers.IO)
-            .build()
+    companion object {
+        private var INSTANCE: AppDatabase? = null
 
-        // Launch a background coroutine to seed data if empty
-        CoroutineScope(Dispatchers.IO).launch {
-            val dao = db.teamDAO()
-            DatabaseSeeder.seedIfEmpty(dao)
+        fun getDB(): AppDatabase {
+            if (INSTANCE == null) {
+                val builder = getDatabaseBuilder()
+
+                INSTANCE = builder
+                    .setDriver(BundledSQLiteDriver())
+                    .setQueryCoroutineContext(Dispatchers.IO)
+                    .build()
+
+                CoroutineScope(Dispatchers.IO).launch {
+                    val dao = INSTANCE!!.teamDAO()
+                    DatabaseSeeder.seedIfEmpty(dao)
+                }
+            }
+            return INSTANCE!!
         }
-
-        return db
     }
-
 }
+
+// 1. The Expect function contract for platform-specific builders
+expect fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>
 
 // The Room compiler generates the `actual` implementations.
 @Suppress("KotlinNoActualForExpect")
 expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase
 }
-
